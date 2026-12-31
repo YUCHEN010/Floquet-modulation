@@ -49,7 +49,7 @@
 % LICENSE: GNU GPL v3.0
 % =========================================================================
 
-function model = build_OpenPTC_2D_Transient_COMSOL_model(eps_val, f_res_THz, t_end_fs, dt_out_fs, modelTag)
+function model = build_OpenPTC_2D_Transient_COMSOL_model(eps_val, f_res_THz, t_end_fs, dt_out_fs, modelTag, opts)
     if nargin < 1 || isempty(eps_val),   eps_val   = 0.0;    end
     if nargin < 2 || isempty(f_res_THz), f_res_THz = 424.23; end
     if nargin < 3 || isempty(t_end_fs),  t_end_fs  = 115;    end
@@ -58,6 +58,7 @@ function model = build_OpenPTC_2D_Transient_COMSOL_model(eps_val, f_res_THz, t_e
         modelTag = sprintf('OpenPTC_2D_ewte_eps%.3g', eps_val);
         modelTag = strrep(modelTag, '.', 'p');
     end
+    if nargin < 6 || isempty(opts),      opts      = struct(); end
 
     import com.comsol.model.*
     import com.comsol.model.util.*
@@ -201,4 +202,6 @@ function model = build_OpenPTC_2D_Transient_COMSOL_model(eps_val, f_res_THz, t_e
     time1 = std1.create('time', 'Transient');
     time1.set('tunit', 'fs');
     time1.set('tlist', sprintf('range(0, %.4g, %.4g)', dt_out_fs, t_end_fs));
+
+    save_comsol_model(model, modelTag, opts);
 end

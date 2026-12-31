@@ -339,6 +339,7 @@ function [model, cfg] = build_CubesubstrateF_DualPML(model_tag, opts)
                            'wp2', 2.26e15, 'gam2', 1.33e15, 'w02', 4.57e15);
     cfg.w_min = 0.14 * nfactor; cfg.w_max = 0.30 * nfactor;
     cfg.map_plane = 'XZ'; cfg.map_range = 90e-9; cfg.map_npts = 200; cfg.map_abs_coords = false;
+    cfg.mph_path = save_comsol_model(model, model_tag, opts);
 end
 
 function v = get_opt(s, k, def)

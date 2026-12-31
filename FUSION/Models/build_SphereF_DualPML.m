@@ -196,6 +196,7 @@ function [model, cfg] = build_SphereF_DualPML(model_tag, opts)
     cfg.Mat = struct('eps_inf', eps_inf, 'omegap_Ag', omegap_Ag, 'omega0_Ag', omega0_Ag, ...
                      'gamma', gamma_Ag, 'eps_b', 1.0, 'nfactor', nfactor);
     cfg.r0 = r0; cfg.rb = rb; cfg.tpml = tpml; cfg.fn_THz = fn_THz;
+    cfg.mph_path = save_comsol_model(model, model_tag, opts);
 end
 
 function v = get_opt(s, k, def)

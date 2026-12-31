@@ -232,6 +232,7 @@ function [model, upml] = build_OpenPTC_2D_DualPML(modelTag, opts)
     upml.eps_all = eps_all;
     upml.q_cav_t = q_cav_t; upml.q_coords = [q_cav_x.'; q_cav_y.']; upml.q_weights = q_cav_w.';
     upml.dom_cav = dom_cav; upml.dom_air = dom_air; upml.dom_pml = dom_pml;
+    upml.mph_path = save_comsol_model(model, modelTag, opts);
 end
 
 function v = get_opt(s, k, def)

@@ -17,14 +17,14 @@ All static Quasinormal Mode (QNM) bases are extracted directly in native COMSOL 
 - `init_FUSION.m`: Registers all standalone FUSION paths (no external toolboxes required).
 - `run_all_manuscript_figures.m`: One-click reproduction of all 11 computational figures (Figs. 2-12, vector `.pdf` + 400-DPI `.png`) and Table I (`Table01_Computational_Cost.csv`).
 - `run_extract_all_dual_pml_QNMs.m`: Full COMSOL 6.4 LiveLink static QNM extractor for all 7 resonators using the standalone causal dual dispersive PML.
-- `Core/`: Self-contained Floquet Hamiltonian, excitation, exact exchange, analytical three-layer Fresnel background solver, exact Floquet-Mie solver, and PML helper functions.
-- `Models/`: Pure-`emw`/`ewfd` COMSOL 6.4 model builders (`SphereF`, `NanorodF`, `BowtieF`, `DolmenF`, `CubesubstrateF`, `OpenPTC_2D`, `LorentzSphere_3D`).
+- `Core/`: Self-contained Floquet Hamiltonian, excitation, exact exchange, analytical three-layer Fresnel background solver, exact Floquet-Mie solver, COMSOL `.mph` auto-saver (`save_comsol_model.m`), and PML helper functions.
+- `Models/`: Pure-`emw`/`ewfd` COMSOL 6.4 model builders (`SphereF`, `NanorodF`, `BowtieF`, `DolmenF`, `CubesubstrateF`, `OpenPTC_2D`, `LorentzSphere_3D`). Each builder automatically saves a `.mph` model file to `Saved_Models/` after construction (override via `opts.save_mph = false` or `opts.save_dir`).
 - `Plot/`: Unified plotting utilities (`add_panel_labels.m`, `export_fusion_figure.m`, `plot_cached_mode_maps.m`, `plot_floquet_panel_stack.m`, `floquet_plot_theme.m`, `apply_custom_style.m`).
 - `Figures/`: Manuscript-ordered figure and benchmark scripts (`Fig02` through `Fig12` and `Table01_Computational_Cost.m`).
 - `Examples/`: Broadband time-domain external-field benchmarks:
   - `Benchmark_with_CanosValero_LPR2026_20_e71318_Fig6/` (2D Open-PTC cavity; Canos Valero *et al.*, *Laser Photonics Rev.* **20**, e71318, 2026, Fig. 6(c)).
   - `Benchmark_with_Ptitcyn_LPR2023_17_2100683_Fig5e/` (3D dispersive modulated Lorentz sphere; Ptitcyn *et al.*, *Laser Photonics Rev.* **17**, 2100683, 2023, Fig. 5(e)).
-- `Cached_Data/`, `Reference_Data/`, `Schematics/`, `Output_Figures/`: Data caches, reference curves, schematics, and exported figures (empty placeholder folders in the lightweight code-only `FUSION.zip` distribution).
+- `Cached_Data/`, `Saved_Models/`, `Reference_Data/`, `Schematics/`, `Output_Figures/`: Data caches, auto-saved COMSOL `.mph` models, reference curves, schematics, and exported figures (empty placeholder folders in the lightweight code-only `FUSION.zip` distribution).
 
 ## Quick Start
 ```matlab

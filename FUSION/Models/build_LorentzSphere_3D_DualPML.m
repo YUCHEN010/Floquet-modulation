@@ -189,4 +189,5 @@ function [model, cfg] = build_LorentzSphere_3D_DualPML(caseName, model_tag, opts
 
     % Native arpacknonlinear eigenfrequency study
     dual_pml_setup_study(model, struct('neigs', 80, 'shift_THz', 100.0, 'scaling_THz', 60.0, 'expdegnep', 4));
+    cfg.mph_path = save_comsol_model(model, model_tag, opts);
 end

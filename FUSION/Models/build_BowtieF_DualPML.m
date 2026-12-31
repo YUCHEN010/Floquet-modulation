@@ -216,6 +216,7 @@ function [model, cfg] = build_BowtieF_DualPML(model_tag, opts)
                      'gamma', gamma_Ag, 'eps_b', eps_b, 'nfactor', nfactor, 'lambdap_Ag', 2*pi*c0/omegap_Ag);
     cfg.w_min = 0.20 * nfactor; cfg.w_max = 0.72 * nfactor;
     cfg.map_plane = 'XY'; cfg.map_range = 100e-9; cfg.map_npts = 200; cfg.map_abs_coords = true;
+    cfg.mph_path = save_comsol_model(model, model_tag, opts);
 end
 
 function v = get_opt(s, k, def)
