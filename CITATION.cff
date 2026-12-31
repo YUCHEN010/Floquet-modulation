@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use FUSION in your research, please cite the software and associated manuscript below."
+title: "FUSION: a fast and universal physics-aware computational algorithm for time-varying Floquet photonic systems"
+type: software
+authors:
+  - family-names: Sun
+    given-names: Yuchen
+    email: ycsun068@gmail.com
+    affiliation: "School of Electrical and Electronic Engineering, Nanyang Technological University, Singapore"
+  - family-names: Hu
+    given-names: Guangwei
+    email: guangwei.hu@ntu.edu.sg
+    affiliation: "School of Electrical and Electronic Engineering, Nanyang Technological University, Singapore"
+repository-code: "https://github.com/YUCHEN010/Floquet-modulation"
+doi: "10.5281/zenodo.19680009"
+license: GPL-3.0
+version: "2.0.0"
+date-released: "2026-12-31"
+keywords:
+  - Floquet photonics
+  - quasinormal modes
+  - time-varying media
+  - photonic time crystals
+  - computational electromagnetics
