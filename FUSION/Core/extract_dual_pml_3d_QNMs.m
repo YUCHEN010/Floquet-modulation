@@ -165,4 +165,10 @@ function [QNM, FieldMap, diagInfo] = extract_dual_pml_3d_QNMs(model, cfg)
     diagInfo.scat_vol     = sym_factor * sum(mesh_vol);
     fprintf('  [Dual-LD PML] Extracted %d/%d physical QNMs in %.2f s (scatterer vol = %.3e m^3)\n', ...
         n_keep, numel(w_all), t_solve, diagInfo.scat_vol);
+
+    % Save solved COMSOL .mph model with eigenmode data, |E| slice plot, and QNM table
+    saveOpts = struct('save_mph', true, 'mode', 'emw_3d', 'solnum', keep_sol(1));
+    if isfield(cfg, 'map_plane') && ~isempty(cfg.map_plane), saveOpts.map_plane = cfg.map_plane; end
+    if isfield(cfg, 'mph_path')  && ~isempty(cfg.mph_path),  saveOpts.mph_path  = cfg.mph_path;  end
+    diagInfo.mph_path = save_comsol_model(model, char(model.tag), saveOpts);
 end

@@ -194,6 +194,12 @@ function info = extract_SphereF_DualPML(cacheDir)
             end
         end
         fprintf('added %d modes (%.1f s, total pos = %d)\n', n_add, toc(ts), numel(all_w));
+
+        % Save solved COMSOL .mph after Shift 1 (contains ED & EQ modes + |E| plot + QNM table)
+        if s == 1
+            save_comsol_model(model, 'FUSION_SphereF_DualPML', ...
+                struct('save_mph', true, 'mode', 'emw_2d_axisym', 'mph_path', cfg.mph_path));
+        end
     end
 
     % Direct Q3 Negative-Frequency Twin Verification (Causal Crossing Symmetry s(-w*) = s*(w)!)

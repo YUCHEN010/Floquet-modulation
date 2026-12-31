@@ -21,8 +21,8 @@
 %   f_res_THz   : [THz]   Incident carrier frequency Re(f_alpha) (default 424.23 THz).
 %   caseIndices : [vec]   Subset of cases to run from [1=eps0, 2=eps0p472, 3=eps1]
 %                         (default 1:3).
-%   saveMph     : [bool]  false (default) skips saving ~500 MB .mph files per case;
-%                         true writes fig6cd_timedomain_<case>.mph to dataDir.
+%   saveMph     : [bool]  true (default) saves solved .mph with field/probe plots
+%                         and waveform table to FUSION/Saved_Models/; false skips.
 %
 % OUTPUT STRUCT (results, also saved to Data/fig6cd_results.mat):
 %   .cases.(cn).t_fs          : Time grid [fs] (0 .. 115 fs, step 0.15 fs).
@@ -50,7 +50,7 @@ function results = run_COMSOL_2D_OpenPTC_Transient_ewte(dataDir, f_res_THz, case
     if ~exist(dataDir, 'dir'), mkdir(dataDir); end
     if nargin < 2 || isempty(f_res_THz),   f_res_THz   = 424.23; end
     if nargin < 3 || isempty(caseIndices), caseIndices = 1:3;    end
-    if nargin < 4 || isempty(saveMph),     saveMph     = false;  end
+    if nargin < 4 || isempty(saveMph),     saveMph     = true;   end
 
     %% Step 1: Ensure LiveLink Connection to COMSOL Server (Port 2036)
     mliPath = 'D:\Program Files\COMSOL\COMSOL64\Multiphysics\mli';
@@ -151,11 +151,9 @@ function results = run_COMSOL_2D_OpenPTC_Transient_ewte(dataDir, f_res_THz, case
             results.snapshots_t_fs  = snap_t_actual;
         end
 
-        % Optional binary .mph export (disabled by default to save ~1.5 GB disk space!)
+        % Save solved COMSOL .mph with transient solution, Ez surface plot, probe 1D plot & table
         if saveMph
-            mphPath = fullfile(dataDir, ['fig6cd_timedomain_' caseName '.mph']);
-            mphsave(model, mphPath);
-            fprintf('  Saved optional COMSOL .mph: %s\n', mphPath);
+            save_comsol_model(model, tag, struct('save_mph', true, 'mode', 'ewte_2d', 'probe_nm', [350, -47.503]));
         end
 
         ModelUtil.remove(tag);

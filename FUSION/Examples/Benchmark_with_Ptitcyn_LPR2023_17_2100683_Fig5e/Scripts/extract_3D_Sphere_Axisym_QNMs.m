@@ -151,6 +151,12 @@ function [QNM, cfg] = extract_3D_Sphere_Axisym_QNMs(caseName, saveDir, forceReco
             n_add = n_add + 1;
         end
         fprintf('added %d modes (%.1f s, tot pos = %d)\n', n_add, toc(t0), numel(all_w));
+
+        % Save solved COMSOL .mph after Shift 3 (on-resonance w/w_n ~ 0.98, with |E| plot & QNM table)
+        if s == 3
+            save_comsol_model(model, tag, ...
+                struct('save_mph', true, 'mode', 'emw_2d_axisym', 'mph_path', cfg.mph_path));
+        end
     end
 
     %% 3. Exact Complex-Symmetric Biorthonormalization of Degenerate w_LO Cluster
