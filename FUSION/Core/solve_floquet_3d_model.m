@@ -43,8 +43,12 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
     t_load = tic;
     cacheFile = fullfile(cacheDir, ['Cache_' modelName '.mat']);
     if ~exist(cacheFile, 'file')
-        error('solve_floquet_3d_model:MissingCache', ...
-            'Dual-LD PML cache not found: %s\nRun run_extract_all_dual_pml_QNMs(''%s'') first.', cacheFile, modelName);
+        fprintf('  [FUSION] Cache not found for %s. Auto-extracting static QNMs via COMSOL LiveLink...\n', modelName);
+        run_extract_all_dual_pml_QNMs({modelName});
+        if ~exist(cacheFile, 'file')
+            error('solve_floquet_3d_model:MissingCache', ...
+                'Auto-extraction failed to create cache: %s', cacheFile);
+        end
     end
     C = load(cacheFile);
     time_load = toc(t_load);

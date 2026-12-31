@@ -41,8 +41,9 @@ function fig = Fig05_ComplexBg_CubeOnMirror(outDir)
     t_left = tiledlayout(p_left, 4, 1, 'TileSpacing', 'compact', 'Padding', 'loose');
     ax_png = nexttile(t_left, 1);
     if exist(res.imgFile, 'file')
-        image(ax_png, imread(res.imgFile)); axis(ax_png, 'image'); set(ax_png, 'Visible', 'off');
+        image(ax_png, imread(res.imgFile)); axis(ax_png, 'image');
     end
+    set(ax_png, 'Visible', 'off');
     ax_maps = plot_cached_mode_maps(res.FieldMap, 3, t_left, fontName, fontSize, 0.8);
 
     t_right = tiledlayout(p_right, 6, 1, 'TileSpacing', 'none', 'Padding', 'loose');

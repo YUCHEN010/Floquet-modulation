@@ -43,6 +43,13 @@ function summary = run_extract_all_dual_pml_QNMs(targets)
     try
         com.comsol.model.util.ModelUtil.tags;
     catch
+        if isempty(which('mphstart'))
+            candMli = {'D:\Program Files\COMSOL\COMSOL64\Multiphysics\mli', ...
+                       'C:\Program Files\COMSOL\COMSOL64\Multiphysics\mli'};
+            for ic = 1:numel(candMli)
+                if exist(candMli{ic}, 'dir'), addpath(candMli{ic}); break; end
+            end
+        end
         mphstart(2036);
     end
     import com.comsol.model.*
@@ -305,8 +312,8 @@ function info = extract_3D_plasmonic_DualPML(modelName, cacheDir, refDir)
             k_bg = Comp.omegav / Phy.c * sqrt(Mat.eps_b);
             p_inc = exp(1i * k_bg .* (Comp.K * QNM.coord).');
             E_inc = struct('x', zeros(size(p_inc)), 'y', zeros(size(p_inc)), 'z', p_inc);
-            Rref = load(fullfile(refDir, 'rodCOMSOL.mat'));
-            COMSOL_ref = Rref.AAA;
+            refFile = fullfile(refDir, 'rodCOMSOL.mat');
+            if exist(refFile, 'file'), Rref = load(refFile); COMSOL_ref = Rref.AAA; else, COMSOL_ref = []; end
             n_rank_keep = 1; as = (150e-9)^2;
 
         case 'BowtieF'
@@ -342,8 +349,8 @@ function info = extract_3D_plasmonic_DualPML(modelName, cacheDir, refDir)
             k_bg = Comp.omegav / Phy.c * sqrt(Mat.eps_b);
             p_inc = exp(1i * k_bg .* (Comp.K * QNM.coord).');
             E_inc = struct('x', p_inc, 'y', zeros(size(p_inc)), 'z', zeros(size(p_inc)));
-            Rref = load(fullfile(refDir, 'BowtieCOMSOL.mat'));
-            COMSOL_ref = Rref.AAA;
+            refFile = fullfile(refDir, 'BowtieCOMSOL.mat');
+            if exist(refFile, 'file'), Rref = load(refFile); COMSOL_ref = Rref.AAA; else, COMSOL_ref = []; end
             n_rank_keep = 12; as = (138e-9)^2;
 
         case 'DolmenF'
@@ -357,8 +364,8 @@ function info = extract_3D_plasmonic_DualPML(modelName, cacheDir, refDir)
             k_bg = Comp.omegav / Phy.c * sqrt(Mat.eps_b);
             p_inc = exp(1i * k_bg .* (Comp.K * QNM.coord).');
             E_inc = struct('x', p_inc * Comp.E(1), 'y', p_inc * Comp.E(2), 'z', zeros(size(p_inc)));
-            Rref = load(fullfile(refDir, 'DolmenCOMSOL.mat'));
-            COMSOL_ref = Rref.AAA;
+            refFile = fullfile(refDir, 'DolmenCOMSOL.mat');
+            if exist(refFile, 'file'), Rref = load(refFile); COMSOL_ref = Rref.AAA; else, COMSOL_ref = []; end
             n_rank_keep = 3; as = (150e-9)^2;
 
         case 'CubesubstrateF'
@@ -376,8 +383,8 @@ function info = extract_3D_plasmonic_DualPML(modelName, cacheDir, refDir)
                 - au.wp1^2 ./ (w.^2 - au.w01^2 - 1i * w * au.gam1) ...
                 - au.wp2^2 ./ (w.^2 - au.w02^2 - 1i * w * au.gam2));
             E_inc = compute_multilayer_bg_field(QNM.coord, Comp.omegav, ml_cfg);
-            Rref = load(fullfile(refDir, 'CubeCOMSOL.mat'));
-            COMSOL_ref = Rref.COMSOL_ref;
+            refFile = fullfile(refDir, 'CubeCOMSOL.mat');
+            if exist(refFile, 'file'), Rref = load(refFile); COMSOL_ref = Rref.COMSOL_ref; else, COMSOL_ref = []; end
             n_rank_keep = 3; as = (138e-9)^2;
     end
 
@@ -398,8 +405,12 @@ function info = extract_3D_plasmonic_DualPML(modelName, cacheDir, refDir)
     Exc_k  = Calculate_Excitation(QNM, keep_idx, Comp, Mat, Phy, F_sub, P_stat, E_inc);
     Exch_k = Calculate_exchange(QNM, keep_idx, Comp, Mat, Phy, F_sub, P_stat, Exc_k);
     sig_k  = compute_floquet_scattering(Exc_k, Exch_k, P_stat, as);
-    sig_qnm_ref = interp1(Comp.omegav, real(sig_k{3}), COMSOL_ref(1,:), 'linear', 'extrap');
-    l2_stat = norm(sig_qnm_ref - COMSOL_ref(2,:)/as) / norm(COMSOL_ref(2,:)/as);
+    if ~isempty(COMSOL_ref)
+        sig_qnm_ref = interp1(Comp.omegav, real(sig_k{3}), COMSOL_ref(1,:), 'linear', 'extrap');
+        l2_stat = norm(sig_qnm_ref - COMSOL_ref(2,:)/as) / norm(COMSOL_ref(2,:)/as);
+    else
+        l2_stat = NaN;
+    end
 
     fprintf('  [%s] Top %d Dual-LD PML poles (w/wp):\n', modelName, numel(keep_idx));
     for m = 1:numel(keep_idx)

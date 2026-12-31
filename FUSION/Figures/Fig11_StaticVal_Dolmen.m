@@ -28,10 +28,14 @@ function fig = Fig11_StaticVal_Dolmen(outDir)
 
     res = solve_floquet_3d_model('DolmenF', Params);
 
-    ED  = res.COMSOL_ref;
-    w_r = ED(1,:) ./ res.nfactor;
-    s_r = ED(2,:) ./ res.as;
-    sigma_ref = { [w_r; 0*s_r], [w_r; 0*s_r], [w_r; s_r], [w_r; 0*s_r], [w_r; 0*s_r] };
+    ED = res.COMSOL_ref;
+    if ~isempty(ED)
+        w_r = ED(1,:) ./ res.nfactor;
+        s_r = ED(2,:) ./ res.as;
+        sigma_ref = { [w_r; 0*s_r], [w_r; 0*s_r], [w_r; s_r], [w_r; 0*s_r], [w_r; 0*s_r] };
+    else
+        sigma_ref = {};
+    end
 
     fig = figure('Name', 'Fig. 11: Static Validation Dolmen', 'Color', 'w', ...
         'Visible', 'off', 'MenuBar', 'none', 'ToolBar', 'none');
@@ -44,8 +48,9 @@ function fig = Fig11_StaticVal_Dolmen(outDir)
     t_left = tiledlayout(p_left, 4, 1, 'TileSpacing', 'compact', 'Padding', 'loose');
     ax_png = nexttile(t_left, 1);
     if exist(res.imgFile, 'file')
-        image(ax_png, imread(res.imgFile)); axis(ax_png, 'image'); set(ax_png, 'Visible', 'off');
+        image(ax_png, imread(res.imgFile)); axis(ax_png, 'image');
     end
+    set(ax_png, 'Visible', 'off');
     ax_maps = plot_cached_mode_maps(res.FieldMap, res.n_map_modes, t_left, fontName, fontSize, 0.9);
 
     t_right = tiledlayout(p_right, 6, 1, 'TileSpacing', 'none', 'Padding', 'loose');

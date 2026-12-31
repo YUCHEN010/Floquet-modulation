@@ -28,13 +28,14 @@ All static Quasinormal Mode (QNM) bases are extracted directly in native COMSOL 
 
 ## Quick Start
 ```matlab
-% 1. If starting from the lightweight code-only archive (FUSION.zip),
-%    first start COMSOL 6.4 Server on port 2036 and extract all 7 static QNM bases:
-run_extract_all_dual_pml_QNMs();
-
-% 2. Reproduce all manuscript figures (Figs. 2-12, vector PDF + 400-DPI PNG)
-%    and the full Table I computational cost benchmark CSV:
+% 1. One-click reproduction of ALL manuscript figures (Figs. 2-12, vector PDF + 400-DPI PNG)
+%    and Table I. If any static QNM cache is missing (e.g., on a fresh checkout of FUSION.zip),
+%    FUSION automatically connects to COMSOL 6.4 Server (port 2036), extracts and caches the
+%    static QNMs, and saves each solved .mph model (with plots and tables) to Saved_Models/:
 run_all_manuscript_figures();
+
+% 2. (Optional) Explicitly pre-extract or re-extract all 7 static QNM bases from scratch:
+run_extract_all_dual_pml_QNMs();
 
 % 3. Run only the Table I timing benchmark (M = 10, 1000, 2000, 10000 + TD rows):
 Table01_Computational_Cost();
