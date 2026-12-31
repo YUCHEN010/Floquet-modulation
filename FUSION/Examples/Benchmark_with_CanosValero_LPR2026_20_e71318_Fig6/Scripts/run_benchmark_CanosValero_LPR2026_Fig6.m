@@ -244,6 +244,14 @@ save(fullfile(dataDir, 'FQNM_2D_TimeDomain_Results.mat'), 'FQNM_Results');
 %  Canos Valero et al. Fig. 6(c) waveforms (paper_fig6c_data.mat) from Data/.
 comsolMat = fullfile(dataDir, 'fig6cd_results.mat');
 paperMat  = fullfile(dataDir, 'paper_fig6c_data.mat');
+if ~exist(comsolMat, 'file')
+    fprintf('  [Fig. 6] COMSOL transient reference not found. Auto-running run_COMSOL_2D_OpenPTC_Transient_ewte...\n');
+    try
+        run_COMSOL_2D_OpenPTC_Transient_ewte(dataDir, f0_THz, 1:3, true);
+    catch ME
+        fprintf('  [Fig. 6] Warning: could not run COMSOL ewte reference (%s). Proceeding without COMSOL curve.\n', ME.message);
+    end
+end
 hasComsol = exist(comsolMat, 'file') == 2;
 hasPaper  = exist(paperMat, 'file') == 2;
 

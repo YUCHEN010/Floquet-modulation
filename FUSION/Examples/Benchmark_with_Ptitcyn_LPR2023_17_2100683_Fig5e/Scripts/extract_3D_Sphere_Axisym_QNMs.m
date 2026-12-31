@@ -38,6 +38,13 @@ function [QNM, cfg] = extract_3D_Sphere_Axisym_QNMs(caseName, saveDir, forceReco
     try
         com.comsol.model.util.ModelUtil.tags;
     catch
+        if isempty(which('mphstart'))
+            candMli = {'D:\Program Files\COMSOL\COMSOL64\Multiphysics\mli', ...
+                       'C:\Program Files\COMSOL\COMSOL64\Multiphysics\mli'};
+            for ic = 1:numel(candMli)
+                if exist(candMli{ic}, 'dir'), addpath(candMli{ic}); break; end
+            end
+        end
         mphstart(2036);
     end
     import com.comsol.model.*
@@ -70,6 +77,7 @@ function [QNM, cfg] = extract_3D_Sphere_Axisym_QNMs(caseName, saveDir, forceReco
     all_w  = [];
     all_Er = []; all_Ep = []; all_Ez = [];
     all_Hr = []; all_Hp = []; all_Hz = [];
+    all_shift_dist = [];
     r_2d = []; z_2d = []; w_2d_area = [];
 
     for s = 1:numel(shifts_w)
@@ -121,10 +129,12 @@ function [QNM, cfg] = extract_3D_Sphere_Axisym_QNMs(caseName, saveDir, forceReco
                 continue;
             end
             % Keep only modes strictly inside the converged arpacknonlinear Taylor trust disk!
-            if abs(wk - shifts_w(s)*cfg.omega_n) > 0.95 * scale_w(s) * cfg.omega_n
+            shift_dist = abs(wk - shifts_w(s)*cfg.omega_n) / (scale_w(s) * cfg.omega_n);
+            if shift_dist > 0.90
                 continue;
             end
-            if ~is_lo_shift && abs(wk - w_LO_ref) / cfg.omega_n < 0.03, continue; end
+            is_lo_mode = abs(wk - w_LO_ref) / cfg.omega_n < 0.03;
+            if ~is_lo_shift && is_lo_mode, continue; end
 
             Erk = eh_2d.d1(k,:) / sqrt(qnk); Epk = eh_2d.d2(k,:) / sqrt(qnk); Ezk = eh_2d.d3(k,:) / sqrt(qnk);
             Hrk = eh_2d.d4(k,:) / sqrt(qnk); Hpk = eh_2d.d5(k,:) / sqrt(qnk); Hzk = eh_2d.d6(k,:) / sqrt(qnk);
@@ -133,14 +143,25 @@ function [QNM, cfg] = extract_3D_Sphere_Axisym_QNMs(caseName, saveDir, forceReco
             E_ener = eps0 * sum((abs(Erk).^2 + abs(Epk).^2 + abs(Ezk).^2) .* w_rev);
             if E_ener < 1e-6 || E_ener > 1e6, continue; end
 
+            % Spatial-overlap deduplication across shifts (handles Taylor-edge frequency drift up to 0.03*w_n;
+            % always keeps the copy closest to its own arpacknonlinear shift center!)
             is_dup = false;
-            if ~isempty(all_w) && ~is_lo_shift
-                near = find(abs(all_w - wk) / cfg.omega_n < 2e-3);
+            if ~isempty(all_w) && ~is_lo_mode
+                near = find(abs(all_w - wk) / cfg.omega_n < 0.03);
+                n2 = sqrt(sum((abs(Erk).^2 + abs(Epk).^2 + abs(Ezk).^2) .* w_rev));
                 for id = near.'
                     ip = sum((conj(all_Er(id,:)).*Erk + conj(all_Ep(id,:)).*Epk + conj(all_Ez(id,:)).*Ezk) .* w_rev);
                     n1 = sqrt(sum((abs(all_Er(id,:)).^2 + abs(all_Ep(id,:)).^2 + abs(all_Ez(id,:)).^2) .* w_rev));
-                    n2 = sqrt(sum((abs(Erk).^2 + abs(Epk).^2 + abs(Ezk).^2) .* w_rev));
-                    if abs(ip) / (n1*n2 + 1e-30) > 0.98, is_dup = true; break; end
+                    if abs(ip) / (n1*n2 + 1e-30) > 0.96
+                        if shift_dist < all_shift_dist(id)
+                            all_w(id) = wk;
+                            all_Er(id,:) = Erk; all_Ep(id,:) = Epk; all_Ez(id,:) = Ezk;
+                            all_Hr(id,:) = Hrk; all_Hp(id,:) = Hpk; all_Hz(id,:) = Hzk;
+                            all_shift_dist(id) = shift_dist;
+                        end
+                        is_dup = true;
+                        break;
+                    end
                 end
             end
             if is_dup, continue; end
@@ -148,6 +169,7 @@ function [QNM, cfg] = extract_3D_Sphere_Axisym_QNMs(caseName, saveDir, forceReco
             all_w(end+1, 1)  = wk;  %#ok<AGROW>
             all_Er(end+1, :) = Erk; all_Ep(end+1, :) = Epk; all_Ez(end+1, :) = Ezk; %#ok<AGROW>
             all_Hr(end+1, :) = Hrk; all_Hp(end+1, :) = Hpk; all_Hz(end+1, :) = Hzk; %#ok<AGROW>
+            all_shift_dist(end+1, 1) = shift_dist; %#ok<AGROW>
             n_add = n_add + 1;
         end
         fprintf('added %d modes (%.1f s, tot pos = %d)\n', n_add, toc(t0), numel(all_w));

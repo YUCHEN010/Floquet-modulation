@@ -111,7 +111,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
 
             res.Original_Omegas = QNM.omega([iED, iEQ]);
             res.im_cap          = 0.04;
-            res.imgFile         = fullfile(schemDir, 'Sphere.tif');
+            res.imgFile         = pick_schematic(schemDir, 'Sphere');
             res.n_map_modes     = 2;
             res.r0              = r0;
 
@@ -138,7 +138,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             FieldMap            = C.FieldMap;
             res.Original_Omegas = QNM.omega(Target_Indices);
             res.im_cap          = Inf;
-            res.imgFile         = fullfile(schemDir, 'Nanorod.tif');
+            res.imgFile         = pick_schematic(schemDir, 'Nanorod');
             res.n_map_modes     = 1;
             res.COMSOL_ref      = C.COMSOL_ref;
 
@@ -161,7 +161,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             FieldMap            = C.FieldMap;
             res.Original_Omegas = QNM.omega(Target_Indices);
             res.im_cap          = Inf;
-            res.imgFile         = fullfile(schemDir, 'Bowtie.tif');
+            res.imgFile         = pick_schematic(schemDir, 'Bowtie');
             res.n_map_modes     = min(12, numel(FieldMap.Eabs));
             res.COMSOL_ref      = C.COMSOL_ref;
 
@@ -184,7 +184,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             FieldMap            = C.FieldMap;
             res.Original_Omegas = QNM.omega(Target_Indices);
             res.im_cap          = Inf;
-            res.imgFile         = fullfile(schemDir, 'Dolmen.tif');
+            res.imgFile         = pick_schematic(schemDir, 'Dolmen');
             res.n_map_modes     = min(3, numel(FieldMap.Eabs));
             res.COMSOL_ref      = C.COMSOL_ref;
 
@@ -211,7 +211,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             FieldMap            = C.FieldMap;
             res.Original_Omegas = QNM.omega(Target_Indices);
             res.im_cap          = Inf;
-            res.imgFile         = fullfile(schemDir, 'Cubeonsubstrate.tif');
+            res.imgFile         = pick_schematic(schemDir, 'Cubeonsubstrate');
             res.n_map_modes     = min(3, numel(FieldMap.Eabs));
             res.COMSOL_ref      = C.COMSOL_ref;
 
@@ -248,4 +248,14 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
     res.time_floquet   = time_floq;
     res.n_total_modes  = Floquet_Res.n_sub;
     if isfield(C, 'diagInfo'), res.diagInfo = C.diagInfo; end
+end
+
+function p = pick_schematic(schemDir, baseName)
+    pTif = fullfile(schemDir, [baseName '.tif']);
+    pPng = fullfile(schemDir, [baseName '.png']);
+    if exist(pTif, 'file')
+        p = pTif;
+    else
+        p = pPng;
+    end
 end
