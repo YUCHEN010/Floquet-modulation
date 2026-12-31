@@ -129,7 +129,6 @@ function add_emw_3d_results(model, opts)
             slc.set('quickplane', 'xy');
             slc.set('quickznumber', 1);
         end
-        slc.set('quickmethod', 'number');
         slc.set('colortable', 'RainbowLight');
         pg.run;
     catch ME
