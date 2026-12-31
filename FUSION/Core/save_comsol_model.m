@@ -124,10 +124,11 @@ function add_emw_3d_results(model, opts)
         end
         if strcmp(plane, 'XZ')
             slc.set('quickplane', 'zx');
+            slc.set('quickynumber', 1);
         else
             slc.set('quickplane', 'xy');
+            slc.set('quickznumber', 1);
         end
-        slc.set('quicknumber', 1);
         slc.set('quickmethod', 'number');
         slc.set('colortable', 'RainbowLight');
         pg.run;

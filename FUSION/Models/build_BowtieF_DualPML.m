@@ -183,29 +183,66 @@ function [model, cfg] = build_BowtieF_DualPML(model_tag, opts)
     emw.create('pmc1', 'PerfectMagneticConductor', 2); emw.feature('pmc1').selection.named('sel_y0');
     emw.create('pmc2', 'PerfectMagneticConductor', 2); emw.feature('pmc2').selection.named('sel_z0');
 
-    % 6) High-quality 3D Mesh (exact fine corner mesh on bowtie + swept spherical PML)
+    % 6) High-quality 3D Mesh (exact fine curved-corner mesh matching reference Bowtie + swept air shell + swept spherical PML)
     mesh1 = mod1.mesh.create('mesh1');
-    mesh1.feature('size').set('custom', 'off'); mesh1.feature('size').set('hauto', 6);
+    mesh1.feature('size').set('custom', 'off'); mesh1.feature('size').set('hauto', 3);
+
+    ftri1 = mesh1.create('ftri1', 'FreeTri');
+    ftri1.selection.set([16]);
+    ftri1.create('size1', 'Size');
+    ftri1.feature('size1').set('custom', 'on');
+    ftri1.feature('size1').set('hmax', 'rcorner/3'); ftri1.feature('size1').set('hmaxactive', true);
+    ftri1.feature('size1').set('hmin', 'rcorner/5'); ftri1.feature('size1').set('hminactive', true);
+
+    map1 = mesh1.create('map1', 'Map');
+    map1.selection.set([13 20 22]);
+    map1.create('dis1', 'Distribution'); map1.feature('dis1').selection.set([31]); map1.feature('dis1').set('numelem', 8);
+    map1.create('dis2', 'Distribution'); map1.feature('dis2').selection.set([27]); map1.feature('dis2').set('numelem', 1);
+
+    ftri2 = mesh1.create('ftri2', 'FreeTri');
+    ftri2.selection.set([31 36]);
+    ftri2.create('size1', 'Size');
+    ftri2.feature('size1').set('custom', 'on');
+    ftri2.feature('size1').set('hmax', 'rcorner/3'); ftri2.feature('size1').set('hmaxactive', true);
+    ftri2.feature('size1').set('hmin', 'rcorner/5'); ftri2.feature('size1').set('hminactive', true);
+
+    map2 = mesh1.create('map2', 'Map');
+    map2.selection.set([29 33 38 41]);
+    map2.create('dis1', 'Distribution'); map2.feature('dis1').selection.set([70]); map2.feature('dis1').set('numelem', 6);
+    map2.create('dis2', 'Distribution'); map2.feature('dis2').selection.set([71]); map2.feature('dis2').set('numelem', 1);
+
+    conv1 = mesh1.create('conv1', 'Convert');
+    conv1.selection.geom('geom1', 2);
+    conv1.selection.set([13 20 22 29 33 38 41]);
 
     ft1 = mesh1.create('ftet1', 'FreeTet');
+    ft1.selection.geom('geom1', 3);
     ft1.selection.set([4]);
     sz1 = ft1.create('size1', 'Size');
-    sz1.set('custom', 'on'); sz1.set('hmaxactive', true); sz1.set('hmax', '5.5 [nm]');
-    sz1.set('hminactive', true); sz1.set('hmin', '2.0 [nm]');
+    sz1.set('custom', 'on');
+    sz1.set('hmax', 'rcorner/3'); sz1.set('hmaxactive', true);
+    sz1.set('hmin', 'rcorner/5'); sz1.set('hminactive', true);
+
+    sw2 = mesh1.create('swe2', 'Sweep');
+    sw2.selection.geom('geom1', 3);
+    sw2.selection.set([3]);
+    sw2.set('facemethod', 'quadlegacy52a');
 
     ft2 = mesh1.create('ftet2', 'FreeTet');
-    ft2.selection.set([1 3]);
+    ft2.selection.geom('geom1', 3);
+    ft2.selection.set([1]);
     sz2 = ft2.create('size1', 'Size');
-    sz2.set('custom', 'off'); sz2.set('hauto', 6);
+    sz2.set('custom', 'off'); sz2.set('hauto', 3);
 
     sw1 = mesh1.create('swe1', 'Sweep');
     sw1.selection.set([2]);
+    sw1.set('facemethod', 'quadlegacy52a');
     dis1 = sw1.create('dis1', 'Distribution'); dis1.set('numelem', 4);
     mesh1.run;
 
-    % 7) Native arpacknonlinear eigenfrequency study (centered on bowtie spectrum ~0.48*wp)
-    shift_THz = get_opt(opts, 'shift_THz', 0.48 * nfactor / (2*pi*1e12));
-    neigs     = get_opt(opts, 'neigs', 30);
+    % 7) Native arpacknonlinear eigenfrequency study (centered on bowtie spectrum ~0.45*wp)
+    shift_THz = get_opt(opts, 'shift_THz', 0.45 * nfactor / (2*pi*1e12));
+    neigs     = get_opt(opts, 'neigs', 40);
     dual_pml_setup_study(model, struct('neigs', neigs, 'shift_THz', shift_THz, 'scaling_THz', 220.0, 'expdegnep', 4));
 
     cfg = struct();

@@ -22,15 +22,22 @@ function ax_maps = plot_cached_mode_maps(FieldMap, max_modes, t_parent, fontName
     custom_cmap = interp1(linspace(0,1,size(color_nodes,1)), color_nodes, linspace(0,1,256)', 'pchip');
 
     n_plot = min(max_modes, numel(FieldMap.Eabs));
+    is_xy = strcmpi(FieldMap.plane, 'XY');
+    is_grid3 = (n_plot > 4); % e.g., Bowtie 12 modes in 3 columns
     clim_max = 0;
     for i = 1:n_plot
-        lm = max(double(FieldMap.Eabs{i}(:)));
+        vals = double(FieldMap.Eabs{i}(:));
+        if is_grid3
+            % Robust 99.5th-percentile peak (toolbox-free) prevents single-pixel
+            % corner spikes in dark high-order modes from crushing all other maps
+            sv = sort(vals);
+            lm = sv(max(1, round(0.995 * numel(sv)))) * 1.45;
+        else
+            lm = max(vals);
+        end
         if lm > clim_max, clim_max = lm; end
     end
     clim_max = max(clim_max * scale_clip, eps);
-
-    is_xy = strcmpi(FieldMap.plane, 'XY');
-    is_grid3 = (n_plot > 4); % e.g., Bowtie 12 modes in 3 columns
 
     ax_maps = gobjects(1, n_plot);
     for i = 1:n_plot

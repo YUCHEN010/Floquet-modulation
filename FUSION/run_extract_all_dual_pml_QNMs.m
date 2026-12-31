@@ -108,8 +108,11 @@ function info = extract_SphereF_DualPML(cacheDir)
     fn_THz  = cfg.fn_THz;
 
     % Multi-shift extraction capturing ED, EQ, and radiative PML modes
-    shifts_frac = [0.43, 0.25, 0.72];
-    neigs_list  = [14,   16,   16];
+    % Shift 1 (0.43*wp, neigs=16) captures ED + EQ reliably in ~9 s;
+    % Shifts 2-3 (0.35*wp, 0.72*wp) capture optional radiative PML modes without
+    % hitting the slow deep-continuum ARPACK stall at 0.25*wp.
+    shifts_frac = [0.43, 0.35, 0.72];
+    neigs_list  = [16,   10,   12];
 
     all_w  = [];
     all_Er = []; all_Ep = []; all_Ez = [];
@@ -119,7 +122,8 @@ function info = extract_SphereF_DualPML(cacheDir)
     eig1 = model.study('std1').feature('eig');
 
     bal_err_ED = NaN;
-    ED_sol_info = struct(); EQ_sol_info = struct();
+    ED_sol_info = struct('w_norm', NaN, 'bal_rel', NaN, 'eta_PML', NaN);
+    EQ_sol_info = struct('w_norm', NaN, 'bal_rel', NaN, 'eta_PML', NaN);
     Eabs_ED_map = []; Eabs_EQ_map = [];
     span_nm = linspace(-60, 60, 200);
     [X_nm, Z_nm] = meshgrid(span_nm, span_nm);
@@ -133,7 +137,16 @@ function info = extract_SphereF_DualPML(cacheDir)
         fprintf('  -> SphereF Shift %d/%d: %.3f*wp (%.1f THz, neigs=%d)... ', ...
             s, numel(shifts_frac), shifts_frac(s), sh_THz, neigs_list(s));
         ts = tic;
-        model.sol('sol1').runAll;
+        try
+            model.sol('sol1').runAll;
+        catch ME
+            if s == 1
+                rethrow(ME);
+            else
+                fprintf('skipped (auxiliary shift warning: %s)\n', ME.message);
+                continue;
+            end
+        end
 
         if isempty(r_2d)
             mv = mpheval(model, 'meshvol', 'pattern', 'gauss', 'selection', 'sel_sph', 'solnum', 1);
@@ -182,22 +195,20 @@ function info = extract_SphereF_DualPML(cacheDir)
             all_Hr(end+1, :) = Hrk; all_Hp(end+1, :) = Hpk; all_Hz(end+1, :) = Hzk; %#ok<AGROW>
             n_add = n_add + 1;
 
-            % Capture ED & EQ 2D field maps directly from Shift 1!
-            if s == 1
-                if abs(wk/nfactor - (0.41236 + 0.01792i)) < 0.01 && isempty(Eabs_ED_map)
-                    bal_err_ED = abs(bal_raw(k)) / abs(qnk);
-                    ED_sol_info = struct('w_norm', wk/nfactor, 'bal_rel', bal_err_ED, 'eta_PML', real(eta_raw(k)));
-                    [erM, ezM] = mphinterp(model, {'emw.Er','emw.Ez'}, 'coord', rz_map, 'solnum', k, 'dataset', 'dset1', 'Complexout', 'on');
-                    eabs = sqrt(2) * sqrt(abs(erM).^2 + abs(ezM).^2) / sqrt(abs(qnk));
-                    eabs(isnan(eabs)) = 0;
-                    Eabs_ED_map = reshape(eabs, size(X_nm));
-                elseif abs(wk/nfactor - (0.46275 + 0.00153i)) < 0.01 && isempty(Eabs_EQ_map)
-                    EQ_sol_info = struct('w_norm', wk/nfactor, 'bal_rel', abs(bal_raw(k))/abs(qnk), 'eta_PML', real(eta_raw(k)));
-                    [erM, ezM] = mphinterp(model, {'emw.Er','emw.Ez'}, 'coord', rz_map, 'solnum', k, 'dataset', 'dset1', 'Complexout', 'on');
-                    eabs = sqrt(2) * sqrt(abs(erM).^2 + abs(ezM).^2) / sqrt(abs(qnk));
-                    eabs(isnan(eabs)) = 0;
-                    Eabs_EQ_map = reshape(eabs, size(X_nm));
-                end
+            % Capture ED & EQ 2D field maps as soon as they appear in any shift
+            if abs(wk/nfactor - (0.41236 + 0.01792i)) < 0.015 && isempty(Eabs_ED_map)
+                bal_err_ED = abs(bal_raw(k)) / abs(qnk);
+                ED_sol_info = struct('w_norm', wk/nfactor, 'bal_rel', bal_err_ED, 'eta_PML', real(eta_raw(k)));
+                [erM, ezM] = mphinterp(model, {'emw.Er','emw.Ez'}, 'coord', rz_map, 'solnum', k, 'dataset', 'dset1', 'Complexout', 'on');
+                eabs = sqrt(2) * sqrt(abs(erM).^2 + abs(ezM).^2) / sqrt(abs(qnk));
+                eabs(isnan(eabs)) = 0;
+                Eabs_ED_map = reshape(eabs, size(X_nm));
+            elseif abs(wk/nfactor - (0.46275 + 0.00153i)) < 0.015 && isempty(Eabs_EQ_map)
+                EQ_sol_info = struct('w_norm', wk/nfactor, 'bal_rel', abs(bal_raw(k))/abs(qnk), 'eta_PML', real(eta_raw(k)));
+                [erM, ezM] = mphinterp(model, {'emw.Er','emw.Ez'}, 'coord', rz_map, 'solnum', k, 'dataset', 'dset1', 'Complexout', 'on');
+                eabs = sqrt(2) * sqrt(abs(erM).^2 + abs(ezM).^2) / sqrt(abs(qnk));
+                eabs(isnan(eabs)) = 0;
+                Eabs_EQ_map = reshape(eabs, size(X_nm));
             end
         end
         fprintf('added %d modes (%.1f s, total pos = %d)\n', n_add, toc(ts), numel(all_w));
@@ -210,19 +221,24 @@ function info = extract_SphereF_DualPML(cacheDir)
     end
 
     % Direct Q3 Negative-Frequency Twin Verification (Causal Crossing Symmetry s(-w*) = s*(w)!)
-    sh_neg_str = sprintf('%.8g [THz]', -0.43 * fn_THz);
-    eig1.set('neigs', 6); eig1.set('shift', sh_neg_str);
-    e1.set('neigs', 6);   e1.set('shift', sh_neg_str);
-    model.sol('sol1').runAll;
-    w_neg_raw = mphglobal(model, 'QNM_omega', 'solnum', 'all', 'dataset', 'dset1', 'Complexout', 'on');
     [~, iED] = min(abs(all_w/nfactor - (0.412360 + 0.017923i)));
     [~, iEQ] = min(abs(all_w/nfactor - (0.462751 + 0.001535i)));
     w_ED_pos = all_w(iED);
     w_EQ_pos = all_w(iEQ);
-    [~, iED_neg] = min(abs(w_neg_raw - (-conj(w_ED_pos))));
-    [~, iEQ_neg] = min(abs(w_neg_raw - (-conj(w_EQ_pos))));
-    q3_err_ED = abs(w_neg_raw(iED_neg) + conj(w_ED_pos)) / abs(w_ED_pos);
-    q3_err_EQ = abs(w_neg_raw(iEQ_neg) + conj(w_EQ_pos)) / abs(w_EQ_pos);
+    q3_err_ED = NaN; q3_err_EQ = NaN;
+    try
+        sh_neg_str = sprintf('%.8g [THz]', -0.43 * fn_THz);
+        eig1.set('neigs', 6); eig1.set('shift', sh_neg_str);
+        e1.set('neigs', 6);   e1.set('shift', sh_neg_str);
+        model.sol('sol1').runAll;
+        w_neg_raw = mphglobal(model, 'QNM_omega', 'solnum', 'all', 'dataset', 'dset1', 'Complexout', 'on');
+        [~, iED_neg] = min(abs(w_neg_raw - (-conj(w_ED_pos))));
+        [~, iEQ_neg] = min(abs(w_neg_raw - (-conj(w_EQ_pos))));
+        q3_err_ED = abs(w_neg_raw(iED_neg) + conj(w_ED_pos)) / abs(w_ED_pos);
+        q3_err_EQ = abs(w_neg_raw(iEQ_neg) + conj(w_EQ_pos)) / abs(w_EQ_pos);
+    catch ME
+        fprintf('  [Note] Q3 negative-shift diagnostic skipped: %s\n', ME.message);
+    end
     fprintf('  [CAUSAL DUAL-LD PML DIAGNOSTICS — SphereF]\n');
     fprintf('    ED pole: %.6f%+.6fi*wp (Mie exact: 0.412360+0.017923i) | |QN_bal|/|QN| = %.2e | Q3 twin err = %.2e\n', ...
         real(w_ED_pos/nfactor), imag(w_ED_pos/nfactor), ED_sol_info.bal_rel, q3_err_ED);

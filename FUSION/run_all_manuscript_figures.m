@@ -89,6 +89,9 @@ function report = run_all_manuscript_figures(outDir)
     fprintf('---------------------------------------------------------------------------\n');
     for k = 1:nTasks
         fprintf('  [%4s] %-38s  (%6.2f s)\n', report(k).status, report(k).name, report(k).elapsed_s);
+        if strcmp(report(k).status, 'FAIL') && ~isempty(report(k).error)
+            fprintf('         -> Error: %s\n', strrep(report(k).error, newline, ' '));
+        end
     end
     fprintf('===========================================================================\n\n');
 end
