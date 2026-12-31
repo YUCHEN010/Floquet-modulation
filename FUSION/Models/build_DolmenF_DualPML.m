@@ -118,20 +118,20 @@ function [model, cfg] = build_DolmenF_DualPML(model_tag, opts)
     emw.prop('MeshControl').set('SizeControlParameter', 'UserDefined');
     emw.prop('AnalysisMethodology').set('MethodologyOptions', 'Robust');
 
-    % 6) 3D Mesh (fine dolmen bars + coarse air + swept spherical dual-LD PML)
+    % 6) 3D Mesh (exact reference resolution: extremely fine dolmen bars + fine air + swept spherical dual-LD PML)
     mesh1 = mod1.mesh.create('mesh1');
-    mesh1.feature('size').set('custom', 'off'); mesh1.feature('size').set('hauto', 7);
+    mesh1.feature('size').set('custom', 'off'); mesh1.feature('size').set('hauto', 3);
 
     ft1 = mesh1.create('ftet1', 'FreeTet'); ft1.selection.named('sel_dol');
     sz1 = ft1.create('size1', 'Size');
-    sz1.set('custom', 'on'); sz1.set('hmaxactive', true); sz1.set('hmax', '10 [nm]');
-    sz1.set('hminactive', true); sz1.set('hmin', '3 [nm]');
+    sz1.set('custom', 'off'); sz1.set('hauto', 1);
 
     ft2 = mesh1.create('ftet2', 'FreeTet'); ft2.selection.named('sel_air');
-    sz2 = ft2.create('size1', 'Size'); sz2.set('custom', 'off'); sz2.set('hauto', 7);
+    sz2 = ft2.create('size1', 'Size'); sz2.set('custom', 'off'); sz2.set('hauto', 3);
 
     sw1 = mesh1.create('swe1', 'Sweep'); sw1.selection.named('sel_pml');
-    dis1 = sw1.create('dis1', 'Distribution'); dis1.set('numelem', 3);
+    sw1.set('facemethod', 'quadlegacy52a');
+    dis1 = sw1.create('dis1', 'Distribution'); dis1.set('numelem', 6);
     mesh1.run;
 
     % 7) Native arpacknonlinear eigenfrequency study (targeted on dolmen Fano triplet ~0.212+0.010i*wp)

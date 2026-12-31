@@ -2,7 +2,7 @@
 
 **100% Standalone and Self-Contained Package** (no external `MAN 8.3` dependency, no `WeakFormPDE`, no built-in COMSOL `pml1`).
 
-- **Code Archive DOI**: [https://doi.org/10.5281/zenodo.19680009](https://doi.org/10.5281/zenodo.19680009)
+- **Code Archive DOI**: [https://doi.org/10.5281/zenodo.25828592](https://doi.org/10.5281/zenodo.25828592)
 - **Associated Manuscript**: Y. Sun and G. Hu, *FUSION: a fast and universal physics-aware computational algorithm for time-varying Floquet photonic systems*, Physical Review E (revised manuscript EX12592/Sun).
 
 All static Quasinormal Mode (QNM) bases are extracted directly in native COMSOL Multiphysics 6.4 (`emw` / `ewfd`) using a single, fixed **causal dual dispersive PML** that preserves a linear operator formulation and positive/negative-frequency symmetry (full PML derivations will be reported in *Y. Sun and G. Hu, in preparation*). Broadband time-domain external-field synthesis via free-space Green's functions and causal Bromwich-shifted Laplace inversion is detailed in **Appendix G** of the manuscript.
@@ -45,11 +45,11 @@ Measured on a Dell OptiPlex Desktop (Intel Core i7-13700K, 16 cores / 24 threads
 
 | Model | $N_{\text{QNM}}$ (incl. conj. twins) | Numerical time (s) | $M = 10$ (s) | $M = 1000$ (s) | $M = 2000$ (s) | $M = 10000$ (s) | Notes |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Sphere | 4 | 91.59 | 0.02 | 0.07 | 0.10 | 0.43 | $N_f = 41$ |
-| Nanorod | 2 | 42.09 | 0.01 | 0.02 | 0.04 | 0.16 | $N_f = 41$ |
-| Bowtie | 24 | 39.01 | 0.60 | 0.64 | 0.71 | 1.21 | $N_f = 41$ |
-| Dolmen | 6 | 42.18 | 0.03 | 0.07 | 0.10 | 0.36 | $N_f = 41$ |
-| Cube-on-mirror | 6 | 84.89 | 0.04 | 0.09 | 0.16 | 0.60 | $N_f = 41$ |
+| Sphere | 4 | 91.59 | 0.02 | 0.06 | 0.09 | 0.41 | $N_f = 41$ |
+| Nanorod | 2 | 42.09 | 0.02 | 0.02 | 0.03 | 0.14 | $N_f = 41$ |
+| Bowtie | 24 | 39.01 | 0.70 | 0.70 | 0.75 | 1.34 | $N_f = 41$ |
+| Dolmen | 6 | 71.97 | 0.03 | 0.04 | 0.05 | 0.14 | $N_f = 41$ |
+| Cube-on-mirror | 6 | 222.96 | 0.04 | 0.09 | 0.15 | 0.68 | $N_f = 41$ |
 | 2D Open-PTC (TD, $N_f = 5$) | 932 | 130.2 | — | — | — | — | 147.5 s (3 cases, $N_{\text{FFT}} = 4096$, Appendix G) |
 | 3D Lorentz sphere (TD, $N_f = 13$) | 360 | 217.7 | — | — | — | — | 5.0 s ($N_{\text{FFT}} = 2048$, Appendix G) |
 

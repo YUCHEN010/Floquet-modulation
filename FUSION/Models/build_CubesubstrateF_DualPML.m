@@ -273,33 +273,55 @@ function [model, cfg] = build_CubesubstrateF_DualPML(model_tag, opts)
     emw.prop('MeshControl').set('SizeControlParameter', 'UserDefined');
     emw.prop('AnalysisMethodology').set('MethodologyOptions', 'Robust');
 
-    % Clean 3D FreeTet mesh on cube, gap, air, and cylindrical+vertical Dual-LD PML (~10k elements)
+    % Structured 3D mesh matching reference corner/gap resolution (r_corner/2 corners + 6-layer swept 8-nm gap + swept PML)
     mesh1 = mod1.mesh.create('mesh1');
-    mesh1.feature('size').set('custom', 'off'); mesh1.feature('size').set('hauto', 7);
+    mesh1.label('Mesh 1');
+    mesh1.feature('size').label('Size');
 
-    ft_gap = mesh1.create('ftet_gap', 'FreeTet');
-    ft_gap.selection.set([10]);
-    sg = ft_gap.create('size1', 'Size');
-    sg.set('custom', 'on'); sg.set('hmaxactive', true); sg.set('hmax', '12 [nm]');
-    sg.set('hminactive', true); sg.set('hmin', '4 [nm]');
+    ftri1 = mesh1.create('ftri1', 'FreeTri');
+    ftri1.selection.set([41]);
+    ftri1_sz = ftri1.create('size1', 'Size');
+    ftri1_sz.set('custom', 'on');
+    ftri1_sz.set('hmax', 'r_corner/2');
+    ftri1_sz.set('hmaxactive', true);
 
-    ft1 = mesh1.create('ftet1', 'FreeTet');
-    ft1.selection.set([13]);
-    s1 = ft1.create('size1', 'Size');
-    s1.set('custom', 'on'); s1.set('hmaxactive', true); s1.set('hmax', '11 [nm]');
-    s1.set('hminactive', true); s1.set('hmin', '4 [nm]');
+    cpf1 = mesh1.create('cpf1', 'CopyFace');
+    cpf1.selection('source').set([41]);
+    cpf1.selection('destination').set([39 43 44 88 89 92 93]);
 
-    ft2 = mesh1.create('ftet2', 'FreeTet');
-    ft2.selection.set([9 11]);
-    s2 = ft2.create('size1', 'Size');
-    s2.set('custom', 'on'); s2.set('hmaxactive', true); s2.set('hmax', '60 [nm]');
-    s2.set('hminactive', true); s2.set('hmin', '8 [nm]');
+    map1 = mesh1.create('map1', 'Map');
+    map1.selection.set([37 38 40 42 46 47 50 51 87 90 91 94]);
+    map1_dis = map1.create('dis1', 'Distribution');
+    map1_dis.selection.set([34 35 38 41 46 48 50 51 52 53 54 56 58 59 60 61 108 113 115 121 124 125 126 127]);
+    map1_dis.set('numelem', 8);
 
-    ft3 = mesh1.create('ftet3', 'FreeTet');
-    ft3.selection.named('sel_pml');
-    s3 = ft3.create('size1', 'Size');
-    s3.set('custom', 'on'); s3.set('hmaxactive', true); s3.set('hmax', '85 [nm]');
-    s3.set('hminactive', true); s3.set('hmin', '16 [nm]');
+    conv1 = mesh1.create('conv1', 'Convert');
+    conv1.selection.geom('geom1', 2);
+    conv1.selection.set([37 38 40 42 46 47 50 51 87 90 91 94]);
+    conv1.set('splitmethod', 'center');
+
+    ftet1 = mesh1.create('ftet1', 'FreeTet');
+    ftet1.selection.geom('geom1', 3);
+    ftet1.selection.set([11 13]);
+    sz_cube = ftet1.create('size1', 'Size');
+    sz_cube.selection.set([13]);
+    sz_cube.set('custom', 'on');
+    sz_cube.set('hmax', 'Lcube/6'); sz_cube.set('hmaxactive', true);
+    sz_cube.set('hmin', 'Lcube/10'); sz_cube.set('hminactive', true);
+    sz_air = ftet1.create('size2', 'Size');
+    sz_air.selection.set([11]);
+    sz_air.set('custom', 'on');
+    sz_air.set('hmax', '30 [nm]'); sz_air.set('hmaxactive', true);
+    sz_air.set('hmin', 'r_corner'); sz_air.set('hminactive', true);
+
+    swe1 = mesh1.create('swe1', 'Sweep');
+    swe1.set('facemethod', 'quadlegacy52a');
+    dis_gap = swe1.create('dis1', 'Distribution');
+    dis_gap.selection.set([10]);
+    dis_gap.set('numelem', 6);
+    dis_pml = swe1.create('dis2', 'Distribution');
+    dis_pml.selection.set([1 2 3 4 5 6 7 8 9 12 14 15 16 17 18 19 20 21]);
+    dis_pml.set('numelem', 6);
     mesh1.run;
 
     % Native arpacknonlinear eigenfrequency study (targeted on gap-plasmon triplet ~0.212+0.012i*wp)
