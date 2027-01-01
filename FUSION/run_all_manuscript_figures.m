@@ -62,19 +62,20 @@ function report = run_all_manuscript_figures(outDir)
 
     nTasks = size(tasks, 1);
     report = struct('name', {}, 'status', {}, 'elapsed_s', {}, 'error', {});
+    isDesktop = usejava('desktop');
 
     for k = 1:nTasks
-        close all force;
+        if ~isDesktop, close all force; end
         t_k = tic;
         report(k).name = tasks{k, 1};
         try
             tasks{k, 2}();
-            close all force;
+            if ~isDesktop, close all force; end
             report(k).status    = 'PASS';
             report(k).elapsed_s = toc(t_k);
             report(k).error     = '';
         catch ME
-            close all force;
+            if ~isDesktop, close all force; end
             report(k).status    = 'FAIL';
             report(k).elapsed_s = toc(t_k);
             report(k).error     = ME.message;

@@ -80,7 +80,7 @@
 
 %% >>>>>>>>>>>>>>>>>>>>>>>> [BENCHMARK: Canos Valero et al. LPR 2026 (20:e71318) Fig. 6] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 %  [HIGHLIGHT - YELLOW SECTION IN MATLAB EDITOR]
-clear; clc; close all;
+clear;
 
 %% Step 0: Initialize Toolbox & Resolve Directory Paths (Scripts/ & Data/)
 scriptDir = fileparts(mfilename('fullpath')); % Current Scripts/ subfolder
@@ -354,6 +354,11 @@ outFig = fullfile(dataDir, 'Benchmark_CanosValero_LPR2026_Fig6_TimeDomain.fig');
 exportgraphics(fig, outPng, 'Resolution', 400);
 exportgraphics(fig, outPdf, 'ContentType', 'vector');
 savefig(fig, outFig);
+if usejava('desktop')
+    set(fig, 'Visible', 'on');
+    figure(fig);
+    drawnow;
+end
 fprintf('\nSaved Canos Valero LPR 2026 Fig. 6 benchmark time-domain figures:\n  %s\n  %s\n', outPng, outPdf);
 
 %% Step 6: Publication Figure 2 — Floquet Quasi-Eigenfrequency Trajectory
@@ -390,5 +395,6 @@ outEigPng = fullfile(dataDir, 'Benchmark_CanosValero_LPR2026_Fig6_Eigenvalues.pn
 outEigPdf = fullfile(dataDir, 'Benchmark_CanosValero_LPR2026_Fig6_Eigenvalues.pdf');
 exportgraphics(figE, outEigPng, 'Resolution', 240);
 exportgraphics(figE, outEigPdf, 'ContentType', 'vector');
+close(figE);
 fprintf('Saved Canos Valero LPR 2026 Fig. 6 benchmark eigenvalue figures:\n  %s\n  %s\n', outEigPng, outEigPdf);
 %% <<<<<<<<<<<<<<<<<<<<<<<< [END BENCHMARK: Canos Valero et al. LPR 2026 Fig. 6] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

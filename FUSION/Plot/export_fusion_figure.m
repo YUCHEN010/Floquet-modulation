@@ -45,4 +45,11 @@ function export_fusion_figure(fig, basePath)
     cObj   = onCleanup(@() warning(wState)); %#ok<NASGU>
     exportgraphics(fig, [basePath '.pdf'], 'ContentType', 'vector', 'BackgroundColor', 'white');
     exportgraphics(fig, [basePath '.png'], 'Resolution', 400, 'BackgroundColor', 'white');
+
+    % Pop up finished figure window in interactive MATLAB desktop sessions
+    if usejava('desktop')
+        set(fig, 'MenuBar', 'figure', 'ToolBar', 'auto', 'Visible', 'on');
+        figure(fig);
+        drawnow;
+    end
 end

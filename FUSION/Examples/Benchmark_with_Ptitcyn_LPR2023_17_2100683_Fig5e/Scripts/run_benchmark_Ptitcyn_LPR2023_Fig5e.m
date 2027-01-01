@@ -75,7 +75,7 @@
 
 %% >>>>>>>>>>>>>>>>>>>>>>>> [BENCHMARK: Ptitcyn et al. LPR 2023 (17:2100683) Fig. 5(e)] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 %  [HIGHLIGHT - YELLOW SECTION IN MATLAB EDITOR]
-clear; clc; close all;
+clear;
 
 %% Step 0: Initialize Toolbox Paths & Physical Constants (Scripts/ & Data/)
 scriptDir = fileparts(mfilename('fullpath')); % Current Scripts/ subfolder
@@ -312,5 +312,10 @@ outFig = fullfile(dataDir, 'Benchmark_Ptitcyn_LPR2023_Fig5e.fig');
 exportgraphics(fig, outPng, 'Resolution', 400);
 exportgraphics(fig, outPdf, 'ContentType', 'vector');
 savefig(fig, outFig);
+if usejava('desktop')
+    set(fig, 'Visible', 'on');
+    figure(fig);
+    drawnow;
+end
 fprintf('\nSaved Ptitcyn LPR 2023 Fig. 5(e) benchmark figures:\n  %s\n  %s\n', outPng, outPdf);
 %% <<<<<<<<<<<<<<<<<<<<<<<< [END BENCHMARK: Ptitcyn et al. LPR 2023 Fig. 5(e)] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
