@@ -286,7 +286,7 @@ for k = 1:3
     if hasPaper
         tp = PData.cases.(cn).t_fs;
         ep = PData.cases.(cn).Ez;
-        plot(ax, tp, ep, ':', 'Color', T.c_gray, 'LineWidth', 1.1, ...
+        plot(ax, tp, ep, ':', 'Color', [0.30, 0.30, 0.30], 'LineWidth', 1.35, ...
             'DisplayName', 'Canos Valero et al. (LPR 2026)');
     end
 

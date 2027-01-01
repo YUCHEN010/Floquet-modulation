@@ -259,13 +259,22 @@ for p = 1:2
     patch(ax, [6.18, 9.82, 9.82, 6.18], [ylims(1), ylims(1), ylims(2), ylims(2)], ...
         T.c_highlight, 'EdgeColor', 'none', 'HandleVisibility', 'off');
 
+    % Digitized published reference curve from Ptitcyn et al. (LPR 2023, Fig. 5e)
+    if hasPaper && isfield(PaperFig5, pKey)
+        tp = PaperFig5.(pKey).t_over_T0;
+        yp = PaperFig5.(pKey).val;
+        mask_p = (tp >= 5) & (tp <= 25);
+        plot(ax, tp(mask_p), yp(mask_p) / y_scale, ':', 'Color', [0.30, 0.30, 0.30], ...
+            'LineWidth', 1.35, 'DisplayName', 'Ptitcyn et al. (LPR 2023)');
+    end
+
     % Primary curve: 3D Floquet-QNM + 3D Green (Signature Blue Solid)
     plot(ax, tf(mask_t), y_qnm(mask_t) / y_scale, '-', 'Color', T.c_qnm, ...
         'LineWidth', T.lineWidthMain, 'DisplayName', 'Floquet-QNM');
 
     % Reference curve: Exact Analytical Floquet-Mie (Signature Orange Dashed)
     plot(ax, tf(mask_t), y_mie(mask_t) / y_scale, '--', 'Color', T.c_ref, ...
-        'LineWidth', T.lineWidthRef + 0.15, 'DisplayName', 'Floquet-Mie (Ptitcyn et al., LPR 2023)');
+        'LineWidth', T.lineWidthRef + 0.15, 'DisplayName', 'Floquet-Mie');
     hold(ax, 'off');
 
     T.style_axis(ax, T, x_ticks, 5, 25);
