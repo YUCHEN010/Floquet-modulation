@@ -47,6 +47,8 @@ function mphPath = save_comsol_model(model, model_tag, opts)
     switch mode
         case 'emw_3d'
             add_emw_3d_results(model, opts);
+        case 'emw_static_3d'
+            add_emw_static_3d_results(model, opts);
         case 'emw_2d_axisym'
             add_emw_2d_results(model, opts);
         case 'ewte_2d'
@@ -231,5 +233,78 @@ function add_ewte_2d_results(model, opts)
         pev.setResult;
     catch ME
         fprintf('  [FUSION] Note: could not build ewte probe plot/table (%s)\n', ME.message);
+    end
+end
+
+% -------------------------------------------------------------------------
+% Helper 4: 3D emw static frequency-domain benchmark (sigma_sca 1D plot +
+%           3D |E| slice plot + Global Evaluation Table)
+% -------------------------------------------------------------------------
+function add_emw_static_3d_results(model, opts)
+    dset = 'dset1';
+    if isfield(opts, 'dataset') && ~isempty(opts.dataset)
+        dset = char(opts.dataset);
+    end
+
+    % 1) Global Evaluation Table of frequency, sigma_sca, sigma_ext, sigma_abs
+    try
+        try model.result.table.remove('tbl_sigma_sca'); catch, end
+        tbl = model.result.table.create('tbl_sigma_sca', 'Table');
+        tbl.label('Static Full-Wave Scattering Cross Section');
+        try model.result.numerical.remove('gev_sigma'); catch, end
+        gev = model.result.numerical.create('gev_sigma', 'EvalGlobal');
+        gev.label('Scattering Cross Section Table');
+        gev.set('data', dset);
+        gev.set('expr', {'2*pi*freq/w_norm_ref', 'sigma_sca_norm', 'sigma_sca', 'sigma_ext', 'sigma_abs'});
+        gev.set('descr', {'omega/omega_p', 'sigma_sca / a_s', 'sigma_sca (m^2)', 'sigma_ext (m^2)', 'sigma_abs (m^2)'});
+        gev.set('table', 'tbl_sigma_sca');
+        gev.setResult;
+    catch ME
+        fprintf('  [FUSION] Note: could not populate tbl_sigma_sca (%s)\n', ME.message);
+    end
+
+    % 2) 1D Global Spectrum Plot of normalized scattering cross section
+    try
+        try model.result.remove('pg_sigma_sca'); catch, end
+        pg1 = model.result.create('pg_sigma_sca', 'PlotGroup1D');
+        pg1.label('Static Scattering Cross Section (COMSOL Benchmark)');
+        pg1.set('data', dset);
+        pg1.set('xlabel', 'Frequency (Hz)');
+        pg1.set('ylabel', 'Normalized scattering cross section \sigma_{sca} / a_s');
+        glb = pg1.create('glob1', 'Global');
+        glb.set('expr', {'sigma_sca_norm'});
+        glb.set('descr', {'\sigma_{sca} / a_s (COMSOL Full-Wave)'});
+        pg1.run;
+    catch ME
+        fprintf('  [FUSION] Note: could not build 1D pg_sigma_sca plot (%s)\n', ME.message);
+    end
+
+    % 3) 3D Electric Field Norm |E| Slice Plot at peak resonance frequency
+    try
+        try model.result.remove('pg_E_static'); catch, end
+        pg3 = model.result.create('pg_E_static', 'PlotGroup3D');
+        pg3.label('Static Electric Field Norm |E| (COMSOL Benchmark)');
+        pg3.set('data', dset);
+        if isfield(opts, 'solnum') && ~isempty(opts.solnum)
+            pg3.set('looplevel', {num2str(opts.solnum(1))});
+        end
+        slc = pg3.create('slc1', 'Slice');
+        slc.set('expr', 'emw.normE');
+        slc.set('descr', 'Electric field norm |E| (V/m)');
+        plane = 'XY';
+        if isfield(opts, 'map_plane') && ~isempty(opts.map_plane)
+            plane = upper(char(opts.map_plane));
+        end
+        if strcmp(plane, 'XZ')
+            slc.set('quickplane', 'zx');
+            slc.set('quickynumber', 1);
+        else
+            slc.set('quickplane', 'xy');
+            slc.set('quickznumber', 1);
+        end
+        slc.set('colortable', 'RainbowLight');
+        pg3.run;
+    catch ME
+        fprintf('  [FUSION] Note: could not build 3D pg_E_static plot (%s)\n', ME.message);
     end
 end

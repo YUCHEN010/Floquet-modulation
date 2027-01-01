@@ -33,12 +33,14 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
 
     fusionRoot = fileparts(fileparts(mfilename('fullpath')));
     cacheDir   = fullfile(fusionRoot, 'Cached_Data');
+    refDir     = fullfile(fusionRoot, 'Reference_Data');
     schemDir   = fullfile(fusionRoot, 'Schematics');
 
-    if ~isfield(Params, 'include_conj'), Params.include_conj = true; end
-    if ~isfield(Params, 'exact_conv'),   Params.exact_conv   = true; end
-    if ~isfield(Params, 'Mr'),           Params.Mr           = 0;    end
-    if ~isfield(Params, 'verbose'),      Params.verbose      = true; end
+    if ~isfield(Params, 'include_conj'),    Params.include_conj    = true;  end
+    if ~isfield(Params, 'exact_conv'),      Params.exact_conv      = true;  end
+    if ~isfield(Params, 'Mr'),              Params.Mr              = 0;     end
+    if ~isfield(Params, 'verbose'),         Params.verbose         = true;  end
+    if ~isfield(Params, 'need_static_ref'), Params.need_static_ref = false; end
 
     t_load = tic;
     cacheFile = fullfile(cacheDir, ['Cache_' modelName '.mat']);
@@ -140,7 +142,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             res.im_cap          = Inf;
             res.imgFile         = pick_schematic(schemDir, 'Nanorod');
             res.n_map_modes     = 1;
-            res.COMSOL_ref      = C.COMSOL_ref;
+            res.COMSOL_ref      = get_static_comsol_ref('NanorodF', C.COMSOL_ref, refDir, Params.need_static_ref);
 
         case 'BowtieF'
             QNM = C.QNM; Mat = C.Mat; Phy = C.Phy; Comp = C.Comp;
@@ -163,7 +165,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             res.im_cap          = Inf;
             res.imgFile         = pick_schematic(schemDir, 'Bowtie');
             res.n_map_modes     = min(12, numel(FieldMap.Eabs));
-            res.COMSOL_ref      = C.COMSOL_ref;
+            res.COMSOL_ref      = get_static_comsol_ref('BowtieF', C.COMSOL_ref, refDir, Params.need_static_ref);
 
         case 'DolmenF'
             QNM = C.QNM; Mat = C.Mat; Phy = C.Phy; Comp = C.Comp;
@@ -186,7 +188,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             res.im_cap          = Inf;
             res.imgFile         = pick_schematic(schemDir, 'Dolmen');
             res.n_map_modes     = min(3, numel(FieldMap.Eabs));
-            res.COMSOL_ref      = C.COMSOL_ref;
+            res.COMSOL_ref      = get_static_comsol_ref('DolmenF', C.COMSOL_ref, refDir, Params.need_static_ref);
 
         case 'CubesubstrateF'
             QNM = C.QNM; Mat = C.Mat; Phy = C.Phy; Comp = C.Comp; E_inc = C.E_inc;
@@ -213,7 +215,7 @@ function res = solve_floquet_3d_model(modelName, Params, cfgOverride)
             res.im_cap          = Inf;
             res.imgFile         = pick_schematic(schemDir, 'Cubeonsubstrate');
             res.n_map_modes     = min(3, numel(FieldMap.Eabs));
-            res.COMSOL_ref      = C.COMSOL_ref;
+            res.COMSOL_ref      = get_static_comsol_ref('CubesubstrateF', C.COMSOL_ref, refDir, Params.need_static_ref);
 
         otherwise
             error('solve_floquet_3d_model:UnknownModel', 'Unknown model: %s', modelName);
@@ -258,4 +260,25 @@ function p = pick_schematic(schemDir, baseName)
     else
         p = pPng;
     end
+end
+
+function ref = get_static_comsol_ref(modelName, cachedRef, refDir, needStaticRef)
+    switch modelName
+        case 'NanorodF',       fname = 'rodCOMSOL.mat';    vname = 'AAA';
+        case 'BowtieF',        fname = 'BowtieCOMSOL.mat'; vname = 'AAA';
+        case 'DolmenF',        fname = 'DolmenCOMSOL.mat'; vname = 'AAA';
+        case 'CubesubstrateF', fname = 'CubeCOMSOL.mat';   vname = 'COMSOL_ref';
+        otherwise,             ref = cachedRef; return;
+    end
+    refFile = fullfile(refDir, fname);
+    if exist(refFile, 'file')
+        S = load(refFile);
+        if isfield(S, vname), ref = S.(vname); return; end
+    end
+    if needStaticRef
+        fprintf('  [FUSION] Static COMSOL benchmark missing (%s). Auto-running COMSOL emw frequency sweep...\n', fname);
+        ref = run_COMSOL_static_benchmark(modelName, true);
+        return;
+    end
+    ref = cachedRef;
 end

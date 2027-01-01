@@ -20,11 +20,12 @@ function fig = Fig11_StaticVal_Dolmen(outDir)
 
     fprintf('\n=== [Fig. 11] Static Validation (Mp=0): Dolmen Resonator vs COMSOL ===\n');
 
-    Params.Mp           = 0;
-    Params.Omega        = 0.05e15;
-    Params.n_floquet    = 8;
-    Params.include_conj = true;
-    Params.exact_conv   = true;
+    Params.Mp              = 0;
+    Params.Omega           = 0.05e15;
+    Params.n_floquet       = 8;
+    Params.include_conj    = true;
+    Params.exact_conv      = true;
+    Params.need_static_ref = true;
 
     res = solve_floquet_3d_model('DolmenF', Params);
 
